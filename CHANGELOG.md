@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/AliOsm/clean-x-links/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+
+### Features
+
+* detect and strip X rotating tracking token parameters ([529618b](https://github.com/AliOsm/clean-x-links/commit/529618b3480384c03c5c646b00681effaff220c3))
+
 ## 1.0.0 (2026-12-31)
 
 
