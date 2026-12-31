@@ -13,6 +13,7 @@
     "package": "node scripts/build.mjs --package",
     "package:safari": "bash scripts/build-safari-app.sh",
     "icons": "node scripts/generate-icons.mjs",
+    "og": "node scripts/generate-og.mjs",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test test/unit/*.test.mjs",
     "test:e2e": "npm run build && npm run test:e2e:chromium && npm run test:e2e:firefox",

@@ -2,10 +2,11 @@
 
 Removes tracking query parameters (`OR`, `s`, `t`, `a`, `utm_*`, and others) from X and Twitter links when you copy them or open them in your browser.
 
-```text
-https://x.com/AliOsm/status/1899999999999999999?s=20&t=abc123&OR=xyz
--> https://x.com/AliOsm/status/1899999999999999999
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/og-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/og-light.png" />
+  <img alt="Clean X Links" src="docs/og-dark.png" width="100%" />
+</picture>
 
 > **Not on browser extension stores.** This extension is not published on the Chrome Web Store, Firefox Add-ons, or the Mac App Store. Download a versioned build from [GitHub Releases](https://github.com/AliOsm/clean-x-links/releases) or build it from source below.
 
