@@ -1,7 +1,7 @@
 {
   "name": "clean-x-links",
   "version": "1.0.0",
-  "description": "Cross-browser extension that removes tracking query parameters (OR, s, t, a, utm_*, etc.) from X (Twitter) share links and navigation URLs.",
+  "description": "Cross-browser extension that removes tracking query parameters (s, t, a, utm_*, and rotating share tokens) from X (Twitter) share links and navigation URLs.",
   "license": "MIT",
   "author": "Ali Hamdi Ali Fadel <aliosm1997@gmail.com>",
   "repository": {

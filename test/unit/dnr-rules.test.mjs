@@ -43,9 +43,9 @@ test("builds allow-auth, strip-entity, and remove-params rules by default", () =
 
   const paramRule = rules.find((r) => r.id === RULE_ID_REMOVE_PARAMS);
   assert.equal(paramRule.priority, 1);
-  assert.ok(paramRule.action.redirect.transform.queryTransform.removeParams.includes("OR"));
-  assert.ok(paramRule.action.redirect.transform.queryTransform.removeParams.includes("or"));
   assert.ok(paramRule.action.redirect.transform.queryTransform.removeParams.includes("s"));
+  assert.ok(paramRule.action.redirect.transform.queryTransform.removeParams.includes("t"));
+  assert.ok(paramRule.action.redirect.transform.queryTransform.removeParams.includes("a"));
   assert.ok(paramRule.action.redirect.transform.queryTransform.removeParams.includes("utm_source"));
 });
 

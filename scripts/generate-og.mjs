@@ -206,10 +206,10 @@ function renderOgHtml({ theme, iconDataUri, popupDataUri }) {
 
     .url-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 16.5px;
+      font-size: 15px;
       line-height: 1.3;
       white-space: nowrap;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
     }
 
     .url-dim {
@@ -281,13 +281,13 @@ function renderOgHtml({ theme, iconDataUri, popupDataUri }) {
 
       <div class="headline-block">
         <h1>Clean X Links</h1>
-        <p class="subtitle">Strip tracking parameters like <code>OR</code>, <code>s</code>, <code>t</code>, and <code>utm_*</code> from X share links and browser navigation.</p>
+        <p class="subtitle">Strip tracking parameters like <code>s</code>, <code>t</code>, <code>utm_*</code>, and rotating keys from X share links and navigation.</p>
       </div>
 
       <div class="url-card">
         <div class="url-row">
           <span class="status-dot dot-before">×</span>
-          <span class="url-text url-dim">https://x.com/AliOsm/status/18999999<span class="param-cut">?s=20&amp;t=abc&amp;OR=xyz</span></span>
+          <span class="url-text url-dim">https://x.com/AliOsm/status/18999999<span class="param-cut">?I9=2vypKhOBB4giZgdcY1g&amp;s=46</span></span>
         </div>
         <div class="url-row">
           <span class="status-dot dot-after">✓</span>

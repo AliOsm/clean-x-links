@@ -237,7 +237,7 @@
     event.preventDefault();
     const raw = els.inputParam.value.trim();
     if (!raw) {
-      setError("Enter a parameter name (e.g. OR, s, or utm_*).");
+      setError("Enter a parameter name (e.g. s or utm_*).");
       return;
     }
 

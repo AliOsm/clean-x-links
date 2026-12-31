@@ -13,12 +13,13 @@ const {
   cleanHtmlLink,
 } = require("../../src/shared/cleaner.js");
 
-test("strips OR, s, t, a and other query params from X status share links", () => {
-  const input = "https://x.com/AliOsm/status/1899999999999999999?s=20&t=abcDEF123&OR=xyz&a=99";
+test("strips s, t, a and rotating query params from X status share links", () => {
+  const input =
+    "https://x.com/AliOsm/status/1899999999999999999?s=20&t=abcDEF123&I9=2vypKhOBB4giZgdcY1g&a=99";
   const res = cleanUrl(input);
   assert.equal(res.changed, true);
   assert.equal(res.url, "https://x.com/AliOsm/status/1899999999999999999");
-  assert.deepEqual(res.removedParams, ["s", "t", "OR", "a"]);
+  assert.deepEqual(res.removedParams, ["s", "t", "I9", "a"]);
 });
 
 test("strips unknown future query params on post/article/spaces links when stripAllOnStatus is true", () => {
@@ -60,24 +61,24 @@ test("strips unknown future query params on post/article/spaces links when strip
   }
 });
 
-test("only strips configured params on status URLs when stripAllOnStatus is false", () => {
-  const input = "https://x.com/AliOsm/status/12345?s=20&OR=abc&keepme=1";
+test("only strips configured params and rotating tokens on status URLs when stripAllOnStatus is false", () => {
+  const input = "https://x.com/AliOsm/status/12345?s=20&t=tok123&keepme=1";
   const res = cleanUrl(input, { ...DEFAULT_SETTINGS, stripAllOnStatus: false });
   assert.equal(res.changed, true);
   assert.equal(res.url, "https://x.com/AliOsm/status/12345?keepme=1");
-  assert.deepEqual(res.removedParams, ["s", "OR"]);
+  assert.deepEqual(res.removedParams, ["s", "t"]);
 });
 
 test("preserves search query params while removing tracking params", () => {
-  const input = "https://x.com/search?q=clean+links&f=live&s=20&OR=1&utm_source=share";
+  const input = "https://x.com/search?q=clean+links&f=live&s=20&t=abc&utm_source=share";
   const res = cleanUrl(input);
   assert.equal(res.changed, true);
   assert.equal(res.url, "https://x.com/search?q=clean+links&f=live");
-  assert.deepEqual(res.removedParams, ["s", "OR", "utm_source"]);
+  assert.deepEqual(res.removedParams, ["s", "t", "utm_source"]);
 });
 
 test("cleans profile links without altering clean URLs", () => {
-  const dirty = cleanUrl("https://x.com/AliOsm?s=21&t=tok123&OR=yes");
+  const dirty = cleanUrl("https://x.com/AliOsm?s=21&t=tok123&utm_medium=web");
   assert.equal(dirty.changed, true);
   assert.equal(dirty.url, "https://x.com/AliOsm");
 
@@ -92,7 +93,7 @@ test("supports case-insensitive matching and custom wildcards", () => {
     stripAllOnStatus: false,
     params: [...DEFAULT_PARAMS, "track_*", "customTag"],
   };
-  const input = "https://x.com/AliOsm?or=lower&OR=upper&track_id=1&TRACK_SRC=web&CUSTOMTAG=yes&keep=1";
+  const input = "https://x.com/AliOsm?S=20&track_id=1&TRACK_SRC=web&CUSTOMTAG=yes&keep=1";
   const res = cleanUrl(input, settings);
   assert.equal(res.changed, true);
   assert.equal(res.url, "https://x.com/AliOsm?keep=1");

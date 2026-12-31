@@ -127,9 +127,9 @@ test("Chromium E2E: clipboard cleaning, DNR navigation, SPA routing, and popup c
       "DNR should strip query params before request reaches X servers"
     );
 
-    // 2. Search navigation preserves q and f while stripping OR, s, utm_source.
+    // 2. Search navigation preserves q and f while stripping s, t, utm_source.
     await page.goto(
-      "https://x.com/search?q=clean+links&f=live&s=20&OR=abc&utm_source=share",
+      "https://x.com/search?q=clean+links&f=live&s=20&t=abc&utm_source=share",
       { waitUntil: "domcontentloaded" }
     );
     assert.equal(page.url(), "https://x.com/search?q=clean+links&f=live");
@@ -189,7 +189,7 @@ test("Chromium E2E: clipboard cleaning, DNR navigation, SPA routing, and popup c
     const copiedSetData = await copyAndRead(
       page,
       "#btn-copy-setdata",
-      "https://x.com/AliOsm?s=20&OR=abc&utm_medium=web"
+      "https://x.com/AliOsm?s=20&t=abc&utm_medium=web"
     );
     assert.equal(copiedSetData, "https://x.com/AliOsm");
 
@@ -263,17 +263,17 @@ test("Chromium E2E: clipboard cleaning, DNR navigation, SPA routing, and popup c
     await popup.waitForFunction(
       () =>
         !document.querySelector('.chip[data-param="foo_*"]') &&
-        Boolean(document.querySelector('.chip[data-param="OR"]'))
+        Boolean(document.querySelector('.chip[data-param="s"]'))
     );
 
-    // Turn off "Strip all params on post links" -> unknown readable param on status URL is kept while OR and rotating tokens are stripped.
+    // Turn off "Strip all params on post links" -> unknown readable param on status URL is kept while listed params and rotating tokens are stripped.
     await popup.click('label:has(#toggle-strip-status)');
     await page.waitForTimeout(150);
 
     const copiedStatusSelective = await copyAndRead(
       page,
       "#btn-write-text",
-      "https://x.com/AliOsm/status/888?R5=K-msHkSJhg4RpRs2O9A&OR=gone&s=46&keep_me=1"
+      "https://x.com/AliOsm/status/888?R5=K-msHkSJhg4RpRs2O9A&t=gone&s=46&keep_me=1"
     );
     assert.equal(copiedStatusSelective, "https://x.com/AliOsm/status/888?keep_me=1");
 
@@ -300,7 +300,7 @@ test("Chromium E2E: clipboard cleaning, DNR navigation, SPA routing, and popup c
     const copiedReenabled = await copyAndRead(
       page,
       "#btn-write-text",
-      "https://x.com/AliOsm/status/888?s=20&OR=gone"
+      "https://x.com/AliOsm/status/888?s=46&I9=2vypKhOBB4giZgdcY1g"
     );
     assert.equal(copiedReenabled, "https://x.com/AliOsm/status/888");
   } finally {

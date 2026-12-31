@@ -293,9 +293,9 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
       "DNR should strip query params before request reaches X servers"
     );
 
-    // 2. Search navigation preserves q and f while stripping OR, s, utm_source.
+    // 2. Search navigation preserves q and f while stripping s, t, utm_source.
     await client.navigate(
-      "https://x.com/search?q=clean+links&f=live&s=20&OR=abc&utm_source=share"
+      "https://x.com/search?q=clean+links&f=live&s=20&t=abc&utm_source=share"
     );
     assert.equal(await client.getUrl(), "https://x.com/search?q=clean+links&f=live");
 
@@ -351,7 +351,7 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
     const copiedSetData = await copyAndRead(
       client,
       "#btn-copy-setdata",
-      "https://x.com/AliOsm?s=20&OR=abc&utm_medium=web"
+      "https://x.com/AliOsm?s=20&t=abc&utm_medium=web"
     );
     assert.equal(copiedSetData, "https://x.com/AliOsm");
 
@@ -430,11 +430,11 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
     await client.click("#btn-reset-params");
     await waitForCondition(async () =>
       client.execute(
-        'return !document.querySelector(\'.chip[data-param="foo_*"]\') && Boolean(document.querySelector(\'.chip[data-param="OR"]\'));'
+        'return !document.querySelector(\'.chip[data-param="foo_*"]\') && Boolean(document.querySelector(\'.chip[data-param="s"]\'));'
       )
     );
 
-    // Disable stripAllOnStatus -> unknown params on status URL stay while OR & s are removed.
+    // Disable stripAllOnStatus -> unknown readable params on status URL stay while listed params & rotating tokens are removed.
     await client.click('label[for="toggle-strip-status"]');
     await new Promise((r) => setTimeout(r, 150));
 
@@ -442,7 +442,7 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
     const copiedStatusSelective = await copyAndRead(
       client,
       "#btn-write-text",
-      "https://x.com/AliOsm/status/888?R5=K-msHkSJhg4RpRs2O9A&OR=gone&s=46&keep_me=1"
+      "https://x.com/AliOsm/status/888?R5=K-msHkSJhg4RpRs2O9A&t=gone&s=46&keep_me=1"
     );
     assert.equal(copiedStatusSelective, "https://x.com/AliOsm/status/888?keep_me=1");
 
@@ -471,7 +471,7 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
     const copiedReenabled = await copyAndRead(
       client,
       "#btn-write-text",
-      "https://x.com/AliOsm/status/888?s=20&OR=gone"
+      "https://x.com/AliOsm/status/888?s=46&I9=2vypKhOBB4giZgdcY1g"
     );
     assert.equal(copiedReenabled, "https://x.com/AliOsm/status/888");
   } finally {

@@ -19,7 +19,6 @@
   ]);
 
   const DEFAULT_PARAMS = Object.freeze([
-    "OR",
     "s",
     "t",
     "a",
@@ -99,7 +98,7 @@
     let cleaned = raw.trim();
     if (!cleaned) return null;
 
-    // Allow users to paste "?s=20", "&OR=1", or "utm_source=x" and normalize cleanly.
+    // Allow users to paste "?s=20", "&t=abc", or "utm_source=x" and normalize cleanly.
     cleaned = cleaned.replace(/^[?&]+/, "");
     const eqIndex = cleaned.indexOf("=");
     if (eqIndex !== -1) {

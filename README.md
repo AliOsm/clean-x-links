@@ -1,6 +1,6 @@
 # Clean X Links
 
-Removes tracking query parameters (`OR`, `s`, `t`, `a`, `utm_*`, and others) from X and Twitter links when you copy them or open them in your browser.
+Removes tracking query parameters (`s`, `t`, `a`, `utm_*`, and X's rotating share tokens like `I9=...` or `Ow=...`) from X and Twitter links when you copy them or open them in your browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/og-dark.png" />
@@ -19,7 +19,7 @@ Removes tracking query parameters (`OR`, `s`, `t`, `a`, `utm_*`, and others) fro
 - Keeps search queries (`/search?q=...&f=live`) and leaves login and OAuth pages untouched.
 - Lets you pause the extension or edit the parameter list (including `*` wildcards like `utm_*`) from the toolbar popup.
 
-Default parameters removed on non-post X URLs: `OR`, `s`, `t`, `a`, `ref_src`, `ref_url`, `cxt`, `cn`, `twclid`, `fbclid`, `gclid`, `utm_*`.
+Default parameters removed on non-post X URLs: `s`, `t`, `a`, `ref_src`, `ref_url`, `cxt`, `cn`, `twclid`, `fbclid`, `gclid`, `utm_*` (plus rotating token detection).
 
 ## Install from Releases
 
