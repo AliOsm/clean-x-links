@@ -1,0 +1,27 @@
+{
+  "name": "clean-x-links",
+  "version": "1.0.0",
+  "description": "Cross-browser extension that removes tracking query parameters (OR, s, t, a, utm_*, etc.) from X (Twitter) share links and navigation URLs.",
+  "license": "MIT",
+  "author": "Ali Hamdi Ali Fadel <aliosm1997@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AliOsm/clean-x-links.git"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/build.mjs --package",
+    "icons": "node scripts/generate-icons.mjs",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test test/unit/*.test.mjs",
+    "test:e2e": "npm run build && npm run test:e2e:chromium && npm run test:e2e:firefox",
+    "test:e2e:chromium": "node --test test/e2e/chromium.test.mjs",
+    "test:e2e:firefox": "node --test test/e2e/firefox.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.52.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

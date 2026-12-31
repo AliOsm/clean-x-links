@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clean X Links</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div class="brand">
+          <img class="brand-icon" src="../icons/icon-32.png" alt="" width="24" height="24" />
+          <div>
+            <h1 class="brand-title">Clean X Links</h1>
+            <p class="brand-subtitle" id="status-label">Active on x.com &amp; twitter.com</p>
+          </div>
+        </div>
+        <label class="switch" aria-label="Enable Clean X Links">
+          <input type="checkbox" id="toggle-enabled" />
+          <span class="slider"></span>
+        </label>
+      </header>
+
+      <section class="stats-bar" aria-label="Statistics">
+        <span class="stats-text">
+          <strong id="cleaned-count">0</strong>
+          <span id="cleaned-label">links cleaned</span>
+        </span>
+        <button type="button" class="link-button" id="btn-reset-count" title="Reset cleaned counter">
+          Reset
+        </button>
+      </section>
+
+      <section class="panel" id="settings-panel">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <label class="setting-title" for="toggle-strip-status">
+              Strip all params on post links
+            </label>
+            <p class="setting-desc">
+              Removes every query param on <code>/status/</code>, <code>/article/</code>, and
+              <code>/spaces/</code> URLs.
+            </p>
+          </div>
+          <label class="switch switch-sm">
+            <input type="checkbox" id="toggle-strip-status" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <label class="setting-title" for="toggle-clean-nav">
+              Clean address bar on navigation
+            </label>
+            <p class="setting-desc">
+              Strips tracking params when opening or browsing X links.
+            </p>
+          </div>
+          <label class="switch switch-sm">
+            <input type="checkbox" id="toggle-clean-nav" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" id="params-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Parameters to strip</h2>
+          <button type="button" class="link-button" id="btn-reset-params">Reset defaults</button>
+        </div>
+        <p class="panel-hint">
+          Applied to profiles, search, and other X links (or all links if post-stripping is off).
+          Supports <code>*</code> wildcards like <code>utm_*</code>.
+        </p>
+
+        <form class="add-param-form" id="add-param-form" novalidate>
+          <input
+            type="text"
+            id="input-param"
+            class="text-input"
+            placeholder="Add param (e.g. OR, s, ref_*)"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Query parameter name to remove"
+          />
+          <button type="submit" class="btn-primary" id="btn-add-param">Add</button>
+        </form>
+        <p class="error-msg" id="param-error" role="alert" hidden></p>
+
+        <ul class="chip-list" id="param-list" aria-label="Configured parameters"></ul>
+      </section>
+    </main>
+
+    <script src="../shared/cleaner.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
