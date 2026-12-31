@@ -11,10 +11,18 @@ const DIST = path.join(ROOT, "dist");
 
 const SHOULD_PACKAGE = process.argv.includes("--package");
 
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const BASE_MANIFEST = JSON.parse(
   fs.readFileSync(path.join(SRC, "manifest.base.json"), "utf8")
 );
 
+if (BASE_MANIFEST.version !== PKG.version) {
+  throw new Error(
+    `Version mismatch: package.json is ${PKG.version} but src/manifest.base.json is ${BASE_MANIFEST.version}`
+  );
+}
+
+const VERSION = PKG.version;
 const CLEANER_SOURCE = fs.readFileSync(path.join(SRC, "shared/cleaner.js"), "utf8");
 const CONTENT_MAIN_TEMPLATE = fs.readFileSync(path.join(SRC, "content-main.js"), "utf8");
 
@@ -32,6 +40,7 @@ function buildContentMain() {
 
 function buildManifest(target) {
   const manifest = structuredClone(BASE_MANIFEST);
+  manifest.version = VERSION;
 
   if (target === "chromium") {
     manifest.minimum_chrome_version = "111";
@@ -85,9 +94,14 @@ function copyStaticFiles(targetDir) {
   }
 }
 
+function packageFileName(target) {
+  if (target === "firefox") return `clean-x-links-v${VERSION}-firefox.xpi`;
+  if (target === "safari") return `clean-x-links-v${VERSION}-safari-webext.zip`;
+  return `clean-x-links-v${VERSION}-${target}.zip`;
+}
+
 function packageTarget(target, targetDir) {
-  const ext = target === "firefox" ? "xpi" : "zip";
-  const archivePath = path.join(DIST, `clean-x-links-${target}.${ext}`);
+  const archivePath = path.join(DIST, packageFileName(target));
   if (fs.existsSync(archivePath)) {
     fs.unlinkSync(archivePath);
   }
@@ -113,7 +127,7 @@ for (const target of targets) {
     "utf8"
   );
 
-  console.log(`Built ${path.relative(ROOT, targetDir)}/`);
+  console.log(`Built ${path.relative(ROOT, targetDir)}/ (v${VERSION})`);
 
   if (SHOULD_PACKAGE) {
     packageTarget(target, targetDir);

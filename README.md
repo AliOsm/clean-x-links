@@ -1,101 +1,65 @@
 # Clean X Links
 
-A lightweight, cross-browser Manifest V3 extension that automatically strips extra tracking query parameters (such as `OR`, `s`, `t`, `a`, `ref_src`, `utm_*`, etc.) from X (Twitter) copied share links and navigation URLs.
+Removes tracking query parameters (`OR`, `s`, `t`, `a`, `utm_*`, and others) from X and Twitter links when you copy them or open them in your browser.
 
-## Features
-
-- **Cleans copied share links automatically** — intercepts `navigator.clipboard.writeText`, `navigator.clipboard.write` (`ClipboardItem`), legacy `copy` / `execCommand('copy')` fallbacks, and `navigator.share` on `x.com` and `twitter.com`.
-- **Cleans address bar & navigation URLs** — strips tracking parameters before the request hits X using Manifest V3 `declarativeNetRequest` rules, plus cleans in-app SPA navigation (`history.pushState` / `history.replaceState` / `popstate`).
-- **Future-proof post link cleaning** — optionally strips *all* query parameters on shareable post URLs (`/status/`, `/statuses/`, `/article/`, `/i/spaces/`, `/i/broadcasts/`, `/i/lists/`, `/i/communities/`) so any new tracking parameter X introduces is removed automatically.
-- **Preserves legitimate routes & queries** — keeps search queries (`/search?q=...&f=live`), never alters auth/login/OAuth routes (`/i/flow/*`, `/oauth*`, `/login`), and never touches non-X URLs or copied prose.
-- **Popup UI with live sync** — master on/off toggle, individual feature toggles, cleaned-link counter, and an editable parameter list (with `*` wildcard support like `utm_*`). Changes apply immediately without reloading tabs.
-- **Minimal permissions & zero dependencies** — only requests `storage`, `declarativeNetRequestWithHostAccess`, and host access to X/Twitter web domains. No `<all_urls>`, no `clipboardRead`, no analytics.
-
-## Browser Support & Installation
-
-Build all browser targets first (requires Node.js 20+):
-
-```bash
-npm run build
-# Or build and create distributable .zip / .xpi archives:
-npm run package
+```text
+https://x.com/AliOsm/status/1899999999999999999?s=20&t=abc123&OR=xyz
+-> https://x.com/AliOsm/status/1899999999999999999
 ```
 
-This generates:
+> **Not on browser extension stores.** This extension is not published on the Chrome Web Store, Firefox Add-ons, or the Mac App Store. Download a versioned build from [GitHub Releases](https://github.com/AliOsm/clean-x-links/releases) or build it from source below.
 
-- `dist/chromium/` — Chrome, Brave, Edge, Arc, Opera, Vivaldi (Chromium 111+)
-- `dist/firefox/` — Firefox (128+)
-- `dist/safari/` — Safari Web Extension (Safari 17+/18+)
+## What it does
 
-### Chrome / Brave / Edge / Arc / Opera / Vivaldi
+- Cleans share links written to your clipboard on `x.com` and `twitter.com` (`Copy link`, `Share`, or `Ctrl+C`).
+- Strips tracking parameters from the address bar when you open an X link or browse inside X.
+- Removes all query parameters on post links (`/status/`, `/article/`, `/i/spaces/`, `/i/lists/`, `/i/communities/`). You can turn this off in the popup to strip only listed parameters.
+- Keeps search queries (`/search?q=...&f=live`) and leaves login and OAuth pages untouched.
+- Lets you pause the extension or edit the parameter list (including `*` wildcards like `utm_*`) from the toolbar popup.
 
-1. Open your browser's extensions page (e.g. `chrome://extensions`, `brave://extensions`, `edge://extensions`).
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select the `dist/chromium` folder.
+Default parameters removed on non-post X URLs: `OR`, `s`, `t`, `a`, `ref_src`, `ref_url`, `cxt`, `cn`, `twclid`, `fbclid`, `gclid`, `utm_*`.
+
+## Install from Releases
+
+Download the package for your browser from [Releases](https://github.com/AliOsm/clean-x-links/releases/latest):
+
+### Chrome, Brave, Edge, Arc, Opera, Vivaldi
+
+1. Download and unzip `clean-x-links-vX.Y.Z-chromium.zip`.
+2. Open `chrome://extensions` (or your browser's extensions page) and turn on **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
 
 ### Firefox
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and select `dist/firefox/manifest.json` (or package with `npm run package` to build `dist/clean-x-links-firefox.xpi`).
+1. Download `clean-x-links-vX.Y.Z-firefox.xpi`.
+2. For a temporary install in standard Firefox: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose the `.xpi` file.
+3. For a persistent unsigned install in Firefox Developer Edition, Nightly, or ESR: set `xpinstall.signatures.required` to `false` in `about:config`, then drag the `.xpi` file into Firefox.
 
-### Safari (macOS / iOS)
+### Safari (macOS)
 
-Run the conversion helper on macOS (requires Xcode):
+1. Download and unzip `clean-x-links-vX.Y.Z-safari-macos.zip`, then move `Clean X Links.app` to Applications.
+2. In Safari, open **Settings > Advanced** and enable **Show features for web developers**.
+3. In the menu bar, open **Develop > Allow Unsigned Extensions** (Safari resets this after a full quit).
+4. Open `Clean X Links.app` once, then turn on **Clean X Links** in **Safari > Settings > Extensions**.
 
-```bash
-./scripts/safari-convert.sh
-```
+You can also download `clean-x-links-vX.Y.Z-safari-webext.zip` (or build `dist/safari`) and sign it yourself in Xcode with `./scripts/safari-convert.sh`.
 
-Or convert manually:
+## Build and test locally
 
-```bash
-npm run build
-xcrun safari-web-extension-converter dist/safari \
-  --project-location safari-xcode \
-  --app-name "Clean X Links" \
-  --bundle-identifier "dev.aliosm.clean-x-links"
-```
-
-Then open the generated Xcode project, build & run the app, and enable **Clean X Links** in Safari → Settings → Extensions.
-
-## Default Parameters Removed
-
-On post/article/spaces links (when **Strip all params on post links** is enabled), every query parameter is removed.
-
-On other X URLs (profiles, search, home, etc.) — or everywhere if post-stripping is disabled — these parameters are removed by default (and can be edited in the popup):
-
-`OR`, `s`, `t`, `a`, `ref_src`, `ref_url`, `cxt`, `cn`, `twclid`, `fbclid`, `gclid`, `utm_*`
-
-## Development & Testing
+Requires Node.js 20+.
 
 ```bash
-# Install dev dependency (playwright-core for Chromium E2E tests)
 npm install
-
-# Build all targets
-npm run build
-
-# Run unit tests (cleaner logic + DNR rule generation)
-npm run test:unit
-
-# Run real browser end-to-end tests (Chromium + Firefox)
-npm run test:e2e
-
-# Run everything
-npm test
+npm run build      # builds dist/chromium, dist/firefox, dist/safari
+npm run package    # builds versioned .zip and .xpi archives in dist/
+npm test           # runs unit tests plus Chromium and Firefox E2E tests
 ```
 
-### How E2E Tests Work
+On macOS with Xcode installed, run `npm run package:safari` to build `dist/clean-x-links-vX.Y.Z-safari-macos.zip`.
 
-The end-to-end test suites ([test/e2e/chromium.test.mjs](test/e2e/chromium.test.mjs) and [test/e2e/firefox.test.mjs](test/e2e/firefox.test.mjs)) load the exact unmodified `dist/chromium/` and `dist/firefox/` builds into real Chromium and Firefox instances routed through an ephemeral local HTTPS mock server + CONNECT proxy for `https://x.com` and `https://twitter.com`. They verify:
+## Releases
 
-- Network-level `declarativeNetRequest` redirects strip `OR`, `s`, `t`, `a`, and `utm_*` before requests reach the server
-- Search queries (`q`, `f`) and login/OAuth routes (`/i/flow/login`) remain intact
-- `navigator.clipboard.writeText`, `navigator.clipboard.write` (`ClipboardItem`), hidden-textarea `execCommand('copy')`, and `copy` event `clipboardData.setData` all clean X links
-- Non-X URLs and multi-word prose are never modified
-- SPA `history.pushState` cleans the address bar
-- Zero leaked globals onto `window`
-- Real popup UI toggles, live cleaned counter, custom parameter addition/wildcards, chip removal, and default reset
+Releases are automated with [release-please](https://github.com/googleapis/release-please) using [Conventional Commits](https://www.conventionalcommits.org/) (`fix:`, `feat:`, `feat!:`). Merging a release PR bumps `package.json`, `package-lock.json`, and `src/manifest.base.json`, tags the commit, and uploads versioned Chromium, Firefox, and Safari packages with `SHA256SUMS.txt` to GitHub Releases.
 
 ## License
 

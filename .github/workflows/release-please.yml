@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  package-webextensions:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify unit tests
+        run: npm run test:unit
+
+      - name: Build and package browser archives
+        run: npm run package
+
+      - name: Upload Chromium, Firefox, and Safari WebExtension archives
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+        run: |
+          gh release upload "$TAG" \
+            "dist/clean-x-links-v${VERSION}-chromium.zip" \
+            "dist/clean-x-links-v${VERSION}-firefox.xpi" \
+            "dist/clean-x-links-v${VERSION}-safari-webext.zip" \
+            --clobber
+
+  package-safari-macos:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build ad-hoc Safari macOS app
+        run: ./scripts/build-safari-app.sh
+
+      - name: Upload Safari macOS app archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+        run: |
+          gh release upload "$TAG" \
+            "dist/clean-x-links-v${VERSION}-safari-macos.zip" \
+            --clobber
+
+  publish-checksums:
+    needs: [release-please, package-webextensions, package-safari-macos]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release archives and publish SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+        run: |
+          mkdir -p release-assets
+          gh release download "$TAG" \
+            -R "${{ github.repository }}" \
+            --dir release-assets \
+            --pattern "clean-x-links-v${VERSION}-*"
+          (cd release-assets && sha256sum clean-x-links-v${VERSION}-* > SHA256SUMS.txt)
+          gh release upload "$TAG" release-assets/SHA256SUMS.txt \
+            -R "${{ github.repository }}" \
+            --clobber

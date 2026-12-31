@@ -11,6 +11,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "package": "node scripts/build.mjs --package",
+    "package:safari": "bash scripts/build-safari-app.sh",
     "icons": "node scripts/generate-icons.mjs",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test test/unit/*.test.mjs",
