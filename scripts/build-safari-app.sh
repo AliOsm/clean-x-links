@@ -7,7 +7,7 @@ SAFARI_DIST="${DIST_DIR}/safari"
 XCODE_OUT="${ROOT_DIR}/safari-xcode"
 BUILD_OUT="${XCODE_OUT}/build"
 APP_NAME="Clean X Links"
-BUNDLE_ID="dev.aliosm.clean-x-links"
+BUNDLE_ID="dev.aliosm.Clean-X-Links"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "Error: Building the Safari macOS app requires macOS with Xcode installed." >&2

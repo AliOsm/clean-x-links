@@ -15,7 +15,7 @@ node "${ROOT_DIR}/scripts/build.mjs"
 xcrun safari-web-extension-converter "${SAFARI_DIST}" \
   --project-location "${OUT_DIR}" \
   --app-name "Clean X Links" \
-  --bundle-identifier "dev.aliosm.clean-x-links" \
+  --bundle-identifier "dev.aliosm.Clean-X-Links" \
   --swift \
   --force
 
