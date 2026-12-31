@@ -15,6 +15,7 @@
   const els = {
     enabled: document.getElementById("toggle-enabled"),
     stripStatus: document.getElementById("toggle-strip-status"),
+    stripRotating: document.getElementById("toggle-strip-rotating"),
     cleanNav: document.getElementById("toggle-clean-nav"),
     statusLabel: document.getElementById("status-label"),
     cleanedCount: document.getElementById("cleaned-count"),
@@ -170,6 +171,7 @@
   function render() {
     els.enabled.checked = currentSettings.enabled;
     els.stripStatus.checked = currentSettings.stripAllOnStatus;
+    els.stripRotating.checked = currentSettings.stripRotatingTokens;
     els.cleanNav.checked = currentSettings.cleanNavigation;
 
     els.statusLabel.textContent = currentSettings.enabled
@@ -221,6 +223,10 @@
 
   els.stripStatus.addEventListener("change", () => {
     saveSettings({ ...currentSettings, stripAllOnStatus: els.stripStatus.checked });
+  });
+
+  els.stripRotating.addEventListener("change", () => {
+    saveSettings({ ...currentSettings, stripRotatingTokens: els.stripRotating.checked });
   });
 
   els.cleanNav.addEventListener("change", () => {

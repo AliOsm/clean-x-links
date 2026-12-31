@@ -77,10 +77,10 @@ function renderOgHtml({ theme, iconDataUri, popupDataUri }) {
       width: 1280px;
       height: 640px;
       display: grid;
-      grid-template-columns: 1fr 420px;
+      grid-template-columns: 1fr 400px;
       align-items: center;
-      padding: 52px 60px 52px 68px;
-      gap: 48px;
+      padding: 40px 56px 40px 68px;
+      gap: 44px;
       background-color: ${isDark ? "#07090c" : "#f7f9fa"};
       color: ${isDark ? "#f0f4f8" : "#0f1419"};
       background-image:
@@ -94,7 +94,7 @@ function renderOgHtml({ theme, iconDataUri, popupDataUri }) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 100%;
+      height: 540px;
       padding: 6px 0;
       min-width: 0;
     }
@@ -256,7 +256,9 @@ function renderOgHtml({ theme, iconDataUri, popupDataUri }) {
     }
 
     .popup-shot {
-      width: 356px;
+      max-height: 560px;
+      max-width: 360px;
+      width: auto;
       height: auto;
       display: block;
       border-radius: 16px;

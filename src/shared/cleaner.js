@@ -36,9 +36,38 @@
   const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     stripAllOnStatus: true,
+    stripRotatingTokens: true,
     cleanNavigation: true,
     params: DEFAULT_PARAMS,
   });
+
+  // Functional short query keys legitimately used by X routes (search, intents, embeds, etc.).
+  const SAFE_SHORT_KEYS = new Set([
+    "q",
+    "f",
+    "src",
+    "pf",
+    "lf",
+    "lang",
+    "tab",
+    "id",
+    "mx",
+    "url",
+    "text",
+    "via",
+    "type",
+    "page",
+    "mode",
+    "view",
+    "list",
+    "name",
+    "code",
+    "user",
+    "sort",
+  ]);
+
+  const OPAQUE_KEY_RE = /^[A-Za-z0-9]{1,4}$/;
+  const OPAQUE_TOKEN_VAL_RE = /^[A-Za-z0-9_-]{12,64}$/;
 
   // Never strip parameters from auth/login/OAuth routes.
   const AUTH_PATH_RE =
@@ -107,6 +136,32 @@
     return out;
   }
 
+  function isHighEntropyToken(value) {
+    if (typeof value !== "string" || !OPAQUE_TOKEN_VAL_RE.test(value)) {
+      return false;
+    }
+    const hasLower = /[a-z]/.test(value);
+    const hasUpper = /[A-Z]/.test(value);
+    const hasDigit = /[0-9]/.test(value);
+    const hasSymbol = /[-_]/.test(value);
+    const classes =
+      (hasLower ? 1 : 0) + (hasUpper ? 1 : 0) + (hasDigit ? 1 : 0) + (hasSymbol ? 1 : 0);
+
+    if (classes >= 3) return true;
+    if (hasUpper && hasLower) return true;
+    if (hasDigit && (hasUpper || hasLower)) return true;
+    return false;
+  }
+
+  // Detects X's rotating share tracking parameters where the key itself is randomized
+  // (e.g. ?I9=2vypKhOBB4giZgdcY1g, ?Ow=BkUyzrtjQsmkQ6Hd1BU, ?R5=K-msHkSJhg4RpRs2O9A).
+  function isRotatingTrackingParam(key, value) {
+    if (typeof key !== "string" || typeof value !== "string") return false;
+    if (!OPAQUE_KEY_RE.test(key)) return false;
+    if (SAFE_SHORT_KEYS.has(key.toLowerCase())) return false;
+    return isHighEntropyToken(value);
+  }
+
   function normalizeSettings(raw) {
     const source = raw && typeof raw === "object" ? raw : {};
     return {
@@ -115,6 +170,10 @@
         typeof source.stripAllOnStatus === "boolean"
           ? source.stripAllOnStatus
           : DEFAULT_SETTINGS.stripAllOnStatus,
+      stripRotatingTokens:
+        typeof source.stripRotatingTokens === "boolean"
+          ? source.stripRotatingTokens
+          : DEFAULT_SETTINGS.stripRotatingTokens,
       cleanNavigation:
         typeof source.cleanNavigation === "boolean"
           ? source.cleanNavigation
@@ -206,7 +265,10 @@
     const kept = [];
 
     for (const [key, value] of parsed.searchParams.entries()) {
-      if (matchesParam(key)) {
+      if (
+        matchesParam(key) ||
+        (settings.stripRotatingTokens && isRotatingTrackingParam(key, value))
+      ) {
         removedParams.push(key);
       } else {
         kept.push([key, value]);
@@ -292,6 +354,8 @@
     isXHost,
     isAuthPath,
     isStatusLikePath,
+    isHighEntropyToken,
+    isRotatingTrackingParam,
     sanitizeParamPattern,
     normalizeParamList,
     normalizeSettings,

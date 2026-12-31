@@ -315,13 +315,21 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
     const leakedGlobal = await client.execute("return typeof window.CleanXLinks;");
     assert.equal(leakedGlobal, "undefined", "content-main.js must not leak CleanXLinks onto window");
 
-    // 4. navigator.clipboard.writeText cleans OR, s, t, and unknown post params.
+    // 4. navigator.clipboard.writeText cleans OR, s, t, rotating random keys, and unknown post params.
     const copiedWriteText = await copyAndRead(
       client,
       "#btn-write-text",
       "https://x.com/AliOsm/status/1234567890?s=20&t=tok999&OR=abc&future_param=1"
     );
     assert.equal(copiedWriteText, "https://x.com/AliOsm/status/1234567890");
+
+    // Rotating random keys (I9, Ow, R5) on profile links.
+    const copiedRotatingProfile = await copyAndRead(
+      client,
+      "#btn-write-text",
+      "https://x.com/alihfadel?Ow=BkUyzrtjQsmkQ6Hd1BU&s=46"
+    );
+    assert.equal(copiedRotatingProfile, "https://x.com/alihfadel");
 
     // 5. navigator.clipboard.write(ClipboardItem) cleans text/plain cleanly.
     const copiedItem = await copyAndRead(
@@ -434,7 +442,7 @@ test("Firefox E2E: clipboard cleaning, DNR navigation, SPA routing, and popup co
     const copiedStatusSelective = await copyAndRead(
       client,
       "#btn-write-text",
-      "https://x.com/AliOsm/status/888?OR=gone&s=20&keep_me=1"
+      "https://x.com/AliOsm/status/888?R5=K-msHkSJhg4RpRs2O9A&OR=gone&s=46&keep_me=1"
     );
     assert.equal(copiedStatusSelective, "https://x.com/AliOsm/status/888?keep_me=1");
 

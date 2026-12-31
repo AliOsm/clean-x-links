@@ -153,13 +153,21 @@ test("Chromium E2E: clipboard cleaning, DNR navigation, SPA routing, and popup c
     const leakedGlobal = await page.evaluate(() => typeof window.CleanXLinks);
     assert.equal(leakedGlobal, "undefined", "content-main.js must not leak CleanXLinks onto window");
 
-    // 4. navigator.clipboard.writeText cleans OR, s, t, and unknown post params.
+    // 4. navigator.clipboard.writeText cleans OR, s, t, rotating random keys, and unknown post params.
     const copiedWriteText = await copyAndRead(
       page,
       "#btn-write-text",
       "https://x.com/AliOsm/status/1234567890?s=20&t=tok999&OR=abc&future_param=1"
     );
     assert.equal(copiedWriteText, "https://x.com/AliOsm/status/1234567890");
+
+    // Rotating random keys (I9, Ow, R5) on both status and profile links.
+    const copiedRotatingProfile = await copyAndRead(
+      page,
+      "#btn-write-text",
+      "https://x.com/alihfadel?I9=2vypKhOBB4giZgdcY1g&s=46"
+    );
+    assert.equal(copiedRotatingProfile, "https://x.com/alihfadel");
 
     // 5. navigator.clipboard.write(ClipboardItem) cleans text/plain cleanly.
     const copiedItem = await copyAndRead(
@@ -258,14 +266,14 @@ test("Chromium E2E: clipboard cleaning, DNR navigation, SPA routing, and popup c
         Boolean(document.querySelector('.chip[data-param="OR"]'))
     );
 
-    // Turn off "Strip all params on post links" -> unknown param on status URL should be kept while OR is stripped.
+    // Turn off "Strip all params on post links" -> unknown readable param on status URL is kept while OR and rotating tokens are stripped.
     await popup.click('label:has(#toggle-strip-status)');
     await page.waitForTimeout(150);
 
     const copiedStatusSelective = await copyAndRead(
       page,
       "#btn-write-text",
-      "https://x.com/AliOsm/status/888?OR=gone&s=20&keep_me=1"
+      "https://x.com/AliOsm/status/888?R5=K-msHkSJhg4RpRs2O9A&OR=gone&s=46&keep_me=1"
     );
     assert.equal(copiedStatusSelective, "https://x.com/AliOsm/status/888?keep_me=1");
 

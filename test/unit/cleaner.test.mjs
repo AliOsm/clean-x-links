@@ -159,3 +159,41 @@ test("normalizeSettings deduplicates params case-insensitively while preserving 
   });
   assert.deepEqual(normalized.params, ["OR", "s", "utm_*"]);
 });
+
+test("strips X rotating random tracking keys (I9, Ow, R5, etc.) on status and profile links", () => {
+  const realShareUrls = [
+    "https://x.com/alihfadel/status/2138751160580182266?I9=2vypKhOBB4giZgdcY1g&s=46",
+    "https://x.com/alihfadel/status/2138751160580182266?Ow=BkUyzrtjQsmkQ6Hd1BU&s=46",
+    "https://x.com/alihfadel/status/2138751160580182266?R5=K-msHkSJhg4RpRs2O9A&s=46",
+  ];
+
+  // With default settings (stripAllOnStatus: true) AND with stripAllOnStatus: false
+  for (const url of realShareUrls) {
+    assert.equal(cleanUrl(url).url, "https://x.com/alihfadel/status/2138751160580182266");
+    assert.equal(
+      cleanUrl(url, { ...DEFAULT_SETTINGS, stripAllOnStatus: false }).url,
+      "https://x.com/alihfadel/status/2138751160580182266"
+    );
+  }
+
+  // Non-post URLs (profile links) with rotating keys
+  const profile = cleanUrl("https://x.com/alihfadel?I9=2vypKhOBB4giZgdcY1g&s=46");
+  assert.equal(profile.changed, true);
+  assert.equal(profile.url, "https://x.com/alihfadel");
+
+  // Can be disabled via stripRotatingTokens: false
+  const disabledRotating = cleanUrl("https://x.com/alihfadel?I9=2vypKhOBB4giZgdcY1g&s=46", {
+    ...DEFAULT_SETTINGS,
+    stripRotatingTokens: false,
+  });
+  assert.equal(disabledRotating.url, "https://x.com/alihfadel?I9=2vypKhOBB4giZgdcY1g");
+});
+
+test("rotating token heuristic does not strip legitimate search queries or readable slugs", () => {
+  const search = cleanUrl("https://x.com/search?q=2vypKhOBB4giZgdcY1g&f=live&Ow=BkUyzrtjQsmkQ6Hd1BU");
+  assert.equal(search.url, "https://x.com/search?q=2vypKhOBB4giZgdcY1g&f=live");
+
+  const readableSlug = cleanUrl("https://x.com/alihfadel?foo=plain_lowercase_slug");
+  assert.equal(readableSlug.changed, false);
+  assert.equal(readableSlug.url, "https://x.com/alihfadel?foo=plain_lowercase_slug");
+});

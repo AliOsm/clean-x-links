@@ -161,6 +161,7 @@ code {
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--surface-hover);
+  white-space: nowrap;
 }
 
 .panel-header {

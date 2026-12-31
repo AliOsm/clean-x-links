@@ -15,6 +15,7 @@ Removes tracking query parameters (`OR`, `s`, `t`, `a`, `utm_*`, and others) fro
 - Cleans share links written to your clipboard on `x.com` and `twitter.com` (`Copy link`, `Share`, or `Ctrl+C`).
 - Strips tracking parameters from the address bar when you open an X link or browse inside X.
 - Removes all query parameters on post links (`/status/`, `/article/`, `/i/spaces/`, `/i/lists/`, `/i/communities/`). You can turn this off in the popup to strip only listed parameters.
+- Detects X's randomized tracking keys (such as `I9=...`, `Ow=...`, or `R5=...` paired with high-entropy tokens) on any non-auth X URL.
 - Keeps search queries (`/search?q=...&f=live`) and leaves login and OAuth pages untouched.
 - Lets you pause the extension or edit the parameter list (including `*` wildcards like `utm_*`) from the toolbar popup.
 
